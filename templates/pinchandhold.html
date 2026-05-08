@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Pinch & Hold Rehab Simulator</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #f2f2f2;
+    text-align: center;
+}
+
+h2 {
+    margin-top: 15px;
+}
+
+#box {
+    width: 300px;
+    height: 300px;
+    margin: 30px auto;
+    background: #7a5ca6;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 22px;
+    user-select: none;
+    transition: 0.2s;
+}
+
+#status {
+    font-size: 18px;
+    margin-top: 10px;
+}
+
+#score {
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🖐️ Pinch & Hold Rehab Simulator</h2>
+
+<div id="box">PRESS & HOLD</div>
+
+<div id="status">
+Score: <span id="score">0</span><br>
+Hold the box for 2 seconds
+</div>
+
+<script>
+let score = 0;
+let holding = false;
+let holdStart = 0;
+let holdTimer = null;
+
+const box = document.getElementById("box");
+
+// start holding
+box.addEventListener("mousedown", startHold);
+box.addEventListener("touchstart", startHold);
+
+// stop holding
+box.addEventListener("mouseup", endHold);
+box.addEventListener("mouseleave", endHold);
+box.addEventListener("touchend", endHold);
+
+function startHold() {
+    holding = true;
+    holdStart = Date.now();
+
+    box.style.background = "green";
+    box.innerText = "HOLDING...";
+}
+
+function endHold() {
+    if (!holding) return;
+
+    holding = false;
+
+    let duration = Date.now() - holdStart;
+
+    box.style.background = "#7a5ca6";
+    box.innerText = "PRESS & HOLD";
+
+    if (duration >= 2000) {
+        score++;
+        document.getElementById("score").innerText = score;
+        document.getElementById("status").innerHTML =
+            "✔ Good control! Keep going. Score: " + score;
+    } else {
+        document.getElementById("status").innerHTML =
+            "❌ Too short hold. Try 2 seconds.";
+    }
+}
+</script>
+
+</body>
+</html>

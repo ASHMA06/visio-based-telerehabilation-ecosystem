@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Therapist Login | Secure Portal</title>
+    <style>
+        :root { --primary: #1e293b; --accent: #2563eb; }
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background: #f1f5f9; 
+            height: 100vh; display: flex; justify-content: center; align-items: center; margin: 0;
+        }
+        .login-card { 
+            background: white; padding: 40px; border-radius: 24px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1); width: 100%; max-width: 400px; 
+        }
+        h2 { text-align: center; color: var(--primary); margin-bottom: 30px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #64748b; font-size: 14px; }
+        input { 
+            width: 100%; padding: 12px; border: 2px solid #e2e8f0; 
+            border-radius: 10px; box-sizing: border-box; outline: none; transition: 0.3s;
+        }
+        input:focus { border-color: var(--accent); }
+        .options { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; font-size: 13px; }
+        button { 
+            width: 100%; padding: 14px; background: var(--accent); color: white; 
+            border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 16px;
+        }
+        button:hover { background: #1d4ed8; }
+        .forgot-link { color: var(--accent); text-decoration: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <h2>👨‍⚕️ Physician Login</h2>
+    <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="email" placeholder="admin@rehab.com">
+    </div>
+    <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="••••••••">
+    </div>
+    
+    <div class="options">
+        <label><input type="checkbox" id="rememberMe"> Remember Me</label>
+        <span class="forgot-link" onclick="forgotPassword()">Forgot Password?</span>
+    </div>
+
+    <!-- Fixed: The onclick function now matches the script below -->
+    <button onclick="handleLogin()">Login to Portal</button>
+</div>
+
+<script>
+    // AUTO-FILL IF "REMEMBER ME" WAS CHECKED BEFORE
+    window.onload = () => {
+        const savedEmail = localStorage.getItem("savedEmail");
+        if (savedEmail) {
+            document.getElementById("email").value = savedEmail;
+            document.getElementById("rememberMe").checked = true;
+        }
+    };
+
+    function handleLogin() {
+        const email = document.getElementById("email").value;
+        const pass = document.getElementById("password").value;
+        const remember = document.getElementById("rememberMe").checked;
+
+        // Validation logic
+        if (email === "admin@rehab.com" && pass === "password123") {
+            
+            // Handle "Remember Me"
+            if (remember) {
+                localStorage.setItem("savedEmail", email);
+            } else {
+                localStorage.removeItem("savedEmail");
+            }
+            
+            // Success! Redirecting to dashboard
+            alert("Login Successful! Redirecting...");
+            window.location.href = "therapistdboard.html"; 
+            
+        } else {
+            alert("Invalid credentials! (Try: admin@rehab.com / password123)");
+        }
+    }
+
+    function forgotPassword() {
+        alert("Password reset link has been sent to your registered email address.");
+    }
+</script>
+</body>
+</html>

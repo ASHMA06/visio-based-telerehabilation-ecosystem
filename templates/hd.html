@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hand Rehab Session | Live Tracking</title>
+    <style>
+        :root { --primary: #2563eb; --dark: #0f172a; --slate: #64748b; }
+        
+        body { margin: 0; background: black; overflow: hidden; font-family: 'Segoe UI', Arial, sans-serif; color: white; }
+        
+        /* Screens */
+        #startScreen, #cameraScreen, #summaryOverlay { 
+            height: 100vh; display: flex; justify-content: center; align-items: center; flex-direction: column; 
+        }
+
+        /* Instruction Box */
+        .instruction-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 24px;
+            text-align: center;
+            max-width: 500px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(15px);
+        }
+        .instruction-step { margin: 15px 0; text-align: left; font-size: 18px; }
+
+        /* Camera View */
+        #cameraScreen { display: none; position: fixed; width: 100vw; height: 100vh; }
+        video, canvas { position: absolute; width: 100vw; height: 100vh; object-fit: cover; transform: scaleX(-1); }
+
+        /* UI Elements */
+        #ui-reps { 
+            position: absolute; top: 20px; left: 20px; 
+            background: rgba(0,0,0,0.8); padding: 15px 25px; 
+            border-radius: 12px; z-index: 10; border: 2px solid var(--primary);
+        }
+        #ui-esc-hint {
+            position: absolute; bottom: 30px; left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.6); padding: 10px 25px;
+            border-radius: 50px; font-size: 14px; color: #cbd5e1;
+            z-index: 10; border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* Buttons */
+        button { 
+            padding: 16px 32px; cursor: pointer; background: var(--primary); color: white; 
+            border: none; border-radius: 12px; font-weight: bold; font-size: 18px; transition: 0.3s;
+        }
+        button:hover { background: #1d4ed8; transform: translateY(-2px); }
+        .back-btn { background: var(--slate); margin-top: 15px; width: 100%; }
+
+        /* Summary Overlay */
+        #summaryOverlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(15, 23, 42, 0.98);
+            z-index: 100;
+        }
+        .summary-card {
+            background: white;
+            color: var(--dark);
+            padding: 40px;
+            border-radius: 28px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            max-width: 400px;
+            width: 85%;
+        }
+        .stat-row { 
+            display: flex; justify-content: space-between; 
+            font-size: 18px; margin: 15px 0; padding-bottom: 8px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .stat-val { font-weight: 800; color: var(--primary); }
+        #autoRedirectText { color: var(--slate); font-size: 14px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <!-- START SCREEN -->
+    <div id="startScreen">
+        <div class="instruction-box">
+            <h1 style="margin-top:0;">🖐️ Rehab Session</h1>
+            <div class="instruction-step">1️⃣ Place hand <b>1-2 feet</b> from camera.</div>
+            <div class="instruction-step">2️⃣ Ensure the room is <b>well-lit</b>.</div>
+            <div class="instruction-step">3️⃣ <b>Pinch</b> fingers to count a rep.</div>
+            <p style="color: #94a3b8; margin: 25px 0;">Calculated tracking via MediaPipe AI</p>
+            <button onclick="start()">Start Session</button>
+        </div>
+    </div>
+
+    <!-- CAMERA SCREEN -->
+    <div id="cameraScreen">
+        <div id="ui-reps">
+            <span style="font-size: 12px; color: #94a3b8; display: block; letter-spacing: 1px;">TOTAL REPS</span>
+            <span id="rep" style="font-size: 48px; font-weight: bold; color: var(--primary);">0</span>
+        </div>
+        <div id="ui-esc-hint">⌨️ Press <b>ESC</b> to finish session</div>
+        <video id="video" autoplay playsinline style="display: block;"></video>
+        <canvas id="canvas"></canvas>
+    </div>
+
+    <!-- SUMMARY OVERLAY (Visible on ESC) -->
+    <div id="summaryOverlay">
+        <div class="summary-card">
+            <h2 style="margin-top:0; color: #10b981;">Session Complete! 🎉</h2>
+            <div class="stat-row"><span>Patient:</span> <span id="res-name" class="stat-val">-</span></div>
+            <div class="stat-row"><span>Total Reps:</span> <span id="res-reps" class="stat-val">0</span></div>
+            <div class="stat-row"><span>Duration:</span> <span id="res-time" class="stat-val">0s</span></div>
+            
+            <p id="autoRedirectText">Submitting to dashboard in <span id="countdown" style="font-weight:bold;">5</span>s...</p>
+            
+            <button class="back-btn" onclick="window.location.href='option.html'">Back to Menu Now</button>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+
+    <script>
+        const video = document.getElementById("video");
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+
+        let reps = 0;
+        let lastState = "open";
+        let cooldown = false;
+        let sessionEnded = false;
+        let startTime; 
+
+        async function start() {
+            try {
+                startTime = new Date(); 
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { width: 1280, height: 720 } 
+                });
+                video.srcObject = stream;
+                
+                document.getElementById("startScreen").style.display = "none";
+                document.getElementById("cameraScreen").style.display = "block";
+                
+                await new Promise(r => video.onloadedmetadata = r);
+                video.play();
+                
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                
+                initTracking();
+            } catch (err) {
+                alert("Camera access denied. Please allow camera permissions.");
+            }
+        }
+
+        function initTracking() {
+            const hands = new Hands({ 
+                locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}` 
+            });
+            
+            hands.setOptions({ 
+                maxNumHands: 1, 
+                modelComplexity: 1, 
+                minDetectionConfidence: 0.7, 
+                minTrackingConfidence: 0.7 
+            });
+            
+            hands.onResults(onResults);
+            
+            const camera = new Camera(video, { 
+                onFrame: async () => { 
+                    if (!sessionEnded) await hands.send({ image: video }); 
+                }, 
+                width: 1280, height: 720 
+            });
+            camera.start();
+        }
+
+        function onResults(results) {
+            ctx.save();
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(results.image, 0, 0, canvas.width, canvas.height);
+            ctx.restore();
+
+            if (!results.multiHandLandmarks?.length) { 
+                lastState = "open"; 
+                return; 
+            }
+
+            const lm = results.multiHandLandmarks[0];
+            // Distance between Thumb Tip (4) and Index Tip (8)
+            let dist = Math.hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y);
+            let state = dist < 0.05 ? "pinch" : "open";
+            
+            if (!cooldown && lastState === "pinch" && state === "open") {
+                reps++;
+                document.getElementById("rep").innerText = reps;
+                cooldown = true;
+                setTimeout(() => cooldown = false, 500);
+            }
+            lastState = state;
+        }
+
+        // LISTEN FOR ESC KEY
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && !sessionEnded) {
+                sessionEnded = true;
+                finishAndShowResults();
+            }
+        });
+
+        function finishAndShowResults() {
+            // 1. Calculate time
+            const endTime = new Date();
+            const timeDiff = Math.floor((endTime - startTime) / 1000); 
+            const duration = `${Math.floor(timeDiff / 60)}m ${timeDiff % 60}s`;
+
+            // 2. Get Data from LocalStorage (from registration page)
+            const pName = localStorage.getItem("currentPatient") || "Guest Patient";
+            const pID = localStorage.getItem("currentID") || "N/A";
+            const dName = localStorage.getItem("currentDoctor") || "Staff";
+
+            // 3. Update Summary UI
+            document.getElementById("res-name").innerText = pName;
+            document.getElementById("res-reps").innerText = reps;
+            document.getElementById("res-time").innerText = duration;
+
+            // 4. Stop Camera
+            if (video.srcObject) {
+                video.srcObject.getTracks().forEach(track => track.stop());
+            }
+
+            // 5. Save session to History
+            const sessionData = { name: pName, id: pID, reps: reps, time: duration, date: new Date().toLocaleString() };
+            let history = JSON.parse(localStorage.getItem("rehabHistory") || "[]");
+            history.push(sessionData);
+            localStorage.setItem("rehabHistory", JSON.stringify(history));
+
+            // 6. Switch Views
+            document.getElementById("cameraScreen").style.display = "none";
+            document.getElementById("summaryOverlay").style.display = "flex";
+
+            // 7. 5-Second Countdown Logic
+            let secondsLeft = 5;
+            const timerDisplay = document.getElementById("countdown");
+            
+            const countdownInterval = setInterval(() => {
+                secondsLeft--;
+                timerDisplay.innerText = secondsLeft;
+                if (secondsLeft <= 0) {
+                    clearInterval(countdownInterval);
+                    window.location.href = "option.html"; 
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

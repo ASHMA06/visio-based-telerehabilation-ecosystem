@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>What is Rehabilitation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+body{
+background:#ebbabe;
+color:#060708;
+}
+
+/* Arrow Navigation */
+
+.top-nav{
+display:flex;
+justify-content:space-between;
+padding:25px 10%;
+font-size:32px;
+}
+
+.arrow{
+text-decoration:none;
+color:#334155;
+font-weight:bold;
+transition:0.2s;
+}
+
+.arrow:hover{
+color:#2563eb;
+transform:scale(1.2);
+}
+
+/* Main Section */
+
+section{
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:40px 10% 80px;
+gap:50px;
+}
+
+/* LEFT CONTENT */
+
+.content{
+flex:1;
+max-width:600px;
+}
+
+.content h1{
+font-size:48px;
+color:#0f172a;
+margin-bottom:24px;
+line-height:1.2;
+}
+
+.content p{
+font-size:18px;
+line-height:1.7;
+color:#475569;
+margin-bottom:20px;
+}
+
+
+
+/* Bullet Points */
+
+.points{
+margin-top:25px;
+list-style:none;
+}
+
+.points li{
+margin-bottom:12px;
+font-size:17px;
+display:flex;
+align-items:center;
+font-weight:500;
+}
+
+.points li::before{
+content:"✓";
+color:#5151e0;
+font-weight:bold;
+margin-right:12px;
+font-size:20px;
+}
+
+/* IMAGE SIDE */
+
+.image-area{
+flex:1;
+display:flex;
+justify-content:center;
+align-items:center;
+position:relative;
+}
+
+.image-area img{
+width:100%;
+max-width:500px;
+height:auto;
+filter: drop-shadow(0 20px 30px rgba(0,0,0,0.08));
+}
+
+/* Responsive */
+
+@media(max-width:1024px){
+
+section{
+flex-direction:column;
+text-align:center;
+padding:40px 5%;
+}
+
+.content{
+max-width:100%;
+}
+
+.points li{
+justify-content:center;
+}
+
+.image-area{
+margin-top:50px;
+width:100%;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- Navigation Arrows -->
+
+<div class="top-nav">
+
+<a href="loading.html" class="arrow"> ← </a>
+
+<a href="benefits.html" class="arrow"> → </a>
+
+</div>
+
+<section>
+
+<div class="content">
+
+<h1>What is Rehabilitation?</h1>
+
+<p>
+<span class="highlight">Rehabilitation</span> is a medical process that helps people regain lost abilities after 
+injury, illness, or surgery. It focuses on restoring 
+<span class="highlight">movement, strength, coordination, and independence</span>.
+</p>
+
+<p>
+For stroke patients, rehabilitation plays a vital role in improving 
+<span class="highlight">hand mobility and motor control</span>. Through repeated exercises and therapy, 
+the brain gradually relearns movements and strengthens affected muscles.
+</p>
+
+<ul class="points">
+<li>Restores lost physical abilities</li>
+<li>Improves hand and muscle coordination</li>
+<li>Helps patients regain independence</li>
+<li>Supports faster recovery after stroke</li>
+</ul>
+
+</div>
+
+<div class="image-area">
+<img src="rehabimg.png" alt="Rehabilitation Image">
+</div>
+
+</section>
+
+</body>
+</html>

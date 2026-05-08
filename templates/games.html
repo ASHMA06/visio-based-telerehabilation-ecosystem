@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Games</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+    background: linear-gradient(to bottom, #ece6f2, #e0d6ea);
+}
+
+/* Top Bar */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px 40px;
+}
+
+/* Back arrow */
+.arrow {
+    font-size: 28px;
+    text-decoration: none;
+    color: #7a5ca6;
+    font-weight: bold;
+}
+
+/* Heading */
+.header {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.header h1 {
+    font-size: 36px;
+    color: #7a5ca6;
+}
+
+/* Container */
+.container {
+    display: flex;
+    justify-content: center;
+    gap: 50px;
+    margin-top: 70px;
+    flex-wrap: wrap;
+}
+
+/* Game Cards */
+.card {
+    width: 220px;
+    height: 220px;
+    background: #ffffff;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    text-decoration: none;
+    color: #333;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-8px);
+}
+
+/* Icon */
+.icon {
+    font-size: 45px;
+    margin-bottom: 10px;
+}
+
+/* Title */
+.card h2 {
+    color: #7a5ca6;
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- Top -->
+<div class="topbar">
+    <a href="activity.html" class="arrow">←</a>
+</div>
+
+<!-- Heading -->
+<div class="header">
+    <h1>Select a Game</h1>
+</div>
+
+<!-- Games -->
+<div class="container">
+
+    <!-- Piano -->
+    <a href="piano.html" class="card">
+        <div class="icon">🎹</div>
+        <h2>Piano</h2>
+    </a>
+
+    <!-- Hand Cricket -->
+    <a href="handcricket.html" class="card">
+        <div class="icon">🏏</div>
+        <h2>Hand Cricket</h2>
+    </a>
+
+    <!-- Ball Catch -->
+    <a href="pinchandhold.html" class="card">
+        <div class="icon">⏱️</div>
+        <h2>Pinch & Hold</h2>
+    </a>
+
+    <a href="target.html" class="card">
+        <div class="icon">🎯</div>
+        <h2>Target Game</h2>
+    </a>
+
+
+
+</div>
+
+</body>
+</html>

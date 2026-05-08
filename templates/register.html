@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telerehabilitation Registration</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #64748b;
+            --success: #10b981;
+            --dark: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 550px;
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .view { display: none; }
+        .view.active { display: block; animation: fadeIn 0.4s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1, h2 { text-align: center; color: var(--dark); margin-bottom: 20px; }
+        .section-title { font-size: 18px; color: var(--primary); border-bottom: 1px solid #eee; padding-bottom: 5px; margin: 20px 0 15px; }
+
+        .form-group { margin-bottom: 15px; text-align: left; }
+        label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--secondary); }
+        
+        input, select { 
+            width: 100%; padding: 12px; border: 2px solid #e2e8f0; 
+            border-radius: 10px; font-size: 15px; box-sizing: border-box; outline: none; 
+        }
+        input:focus, select:focus { border-color: var(--primary); }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        button {
+            width: 100%; padding: 16px; margin-top: 25px; background: var(--primary); 
+            color: white; border: none; border-radius: 12px; font-size: 16px; 
+            font-weight: 600; cursor: pointer; transition: 0.3s;
+        }
+        button:hover { background: #1d4ed8; }
+
+        .status-center { text-align: center; padding: 30px 0; }
+        .status-icon { font-size: 60px; margin-bottom: 20px; }
+        .spinner {
+            width: 50px; height: 50px; border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary); border-radius: 50%;
+            animation: spin 1s linear infinite; margin: 0 auto 20px;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div id="form-view" class="view active">
+        <h1>Registration</h1>
+        
+        <div class="section-title">Patient Details</div>
+        <div class="form-group">
+            <label>Patient Name</label>
+            <input type="text" id="pNameInput" placeholder="Enter patient name">
+        </div>
+        <div class="grid">
+            <div class="form-group">
+                <label>Patient ID</label>
+                <input type="text" id="pIDInput" placeholder="REF-001">
+            </div>
+            <div class="form-group">
+                <label>Age</label>
+                <input type="number" placeholder="Years">
+            </div>
+        </div>
+
+        <div class="section-title">Doctor Details</div>
+        <div class="grid">
+            <div class="form-group">
+                <label>City</label>
+                <select id="city" onchange="updateHospitals()">
+                    <option value="">Select City</option>
+                    <option value="Erode">Erode</option>
+                    <option value="Chennai">Chennai</option>
+                    <option value="Coimbatore">Coimbatore</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Hospital</label>
+                <select id="hospital">
+                    <option value="">Select Hospital</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Assigned Specialist</label>
+            <select id="doctorSelect">
+                <option value="">Select Doctor</option>
+                <option>Dr. Arjun Kumar</option>
+                <option>Dr. Priya Sharma</option>
+                <option>Dr. Deepak Raj</option>
+            </select>
+        </div>
+
+        <button type="button" onclick="processRegistration()">Complete Registration</button>
+    </div>
+
+    <div id="success-view" class="view">
+        <div class="status-center">
+            <div class="status-icon" style="color: var(--success);">✓</div>
+            <h2 style="color: var(--dark);">Registration Completed</h2>
+            <p style="color: var(--secondary);">Patient record created successfully.</p>
+        </div>
+    </div>
+
+    <div id="loading-view" class="view">
+        <div class="status-center">
+            <div class="spinner"></div>
+            <h2 style="color: var(--dark);">Initializing System</h2>
+            <p style="color: var(--secondary);">Setting up the telerehabilitation environment...</p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function updateHospitals(){
+        let city = document.getElementById("city").value;
+        let hospitalDropdown = document.getElementById("hospital");
+        hospitalDropdown.innerHTML = "";
+        
+        const data = {
+            "Erode": ["KMCH Erode", "Sudha Hospital", "Lotus Hospital"],
+            "Chennai": ["Apollo Hospital", "MIOT Hospital", "Global Hospital"],
+            "Coimbatore": ["KG Hospital", "PSG Hospital", "Ganga Hospital"]
+        };
+
+        let hospitals = data[city] || ["Select Hospital"];
+        hospitals.forEach(item => {
+            let option = document.createElement("option");
+            option.text = item;
+            hospitalDropdown.add(option);
+        });
+    }
+
+    function processRegistration() {
+        // 1. Capture the exact values using IDs
+        const patientName = document.getElementById('pNameInput').value || "Unknown Patient";
+        const patientID = document.getElementById('pIDInput').value || "No ID";
+        const doctorName = document.getElementById('doctorSelect').value || "No Doctor";
+
+        // 2. Save them to memory (matching the keys the camera looks for)
+        localStorage.setItem("currentPatient", patientName);
+        localStorage.setItem("currentID", patientID);
+        localStorage.setItem("currentDoctor", doctorName);
+
+        // 3. Switch to Success View
+        document.getElementById('form-view').classList.remove('active');
+        document.getElementById('success-view').classList.add('active');
+
+        // 4. Sequence to Loading and Redirect
+        setTimeout(() => {
+            document.getElementById('success-view').classList.remove('active');
+            document.getElementById('loading-view').classList.add('active');
+            
+            setTimeout(() => {
+                // Change "/camera" to your actual flask route or "camera.html"
+                window.location.href = "loading.html"; 
+            }, 2000);
+        }, 2000);
+    }
+</script>
+
+</body>
+</html>

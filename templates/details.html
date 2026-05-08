@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rehab Patient Sign In</title>
+
+<style>
+
+body{
+font-family: Arial;
+background: linear-gradient(to right,#e6f5f3,#ffffff);
+margin:0;
+padding:0;
+}
+
+.container{
+width:500px;
+margin:40px auto;
+background:white;
+padding:30px;
+border-radius:10px;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+h1{
+text-align:center;
+margin-bottom:30px;
+}
+
+h2{
+color:#0a7ea4;
+margin-top:30px;
+}
+
+input,select{
+width:100%;
+padding:12px;
+margin-top:10px;
+border-radius:8px;
+border:1px solid #ccc;
+font-size:15px;
+box-sizing:border-box;
+}
+
+.section{
+margin-bottom:20px;
+}
+
+.pin-title{
+margin-top:25px;
+font-weight:bold;
+}
+
+.pin-container{
+display:flex;
+justify-content:center;
+gap:12px;
+margin-top:10px;
+}
+
+.pin{
+width:45px;
+height:45px;
+text-align:center;
+font-size:20px;
+border:2px solid #0a7ea4;
+border-radius:8px;
+}
+
+button{
+width:100%;
+padding:12px;
+margin-top:25px;
+background:#0a7ea4;
+color:white;
+border:none;
+font-size:16px;
+border-radius:8px;
+cursor:pointer;
+}
+
+button:hover{
+background:#08627e;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🔐 Rehab Patient Sign In</h1>
+
+<div class="section">
+<h2>Patient Details</h2>
+
+<input type="text" placeholder="Patient Name">
+
+<input type="number" placeholder="Age">
+
+<select>
+<option value="">Select Gender</option>
+<option>Male</option>
+<option>Female</option>
+<option>Other</option>
+</select>
+
+<input type="text" placeholder="Injury / Condition">
+
+</div>
+
+<div class="section">
+<h2>Hospital Details</h2>
+
+<select>
+<option value="">Select Hospital</option>
+<option>City Care Hospital</option>
+<option>Global Rehab Center</option>
+<option>LifeLine Hospital</option>
+<option>Sunrise Medical Center</option>
+</select>
+
+<select>
+<option value="">Select City</option>
+<option>Chennai</option>
+<option>Bangalore</option>
+<option>Hyderabad</option>
+<option>Coimbatore</option>
+<option>Delhi</option>
+</select>
+
+</div>
+
+<div class="section">
+<h2>Doctor Details</h2>
+
+<select>
+<option value="">Select Doctor</option>
+<option>Dr. Arun (Physiotherapist)</option>
+<option>Dr. Meena (Rehabilitation Specialist)</option>
+<option>Dr. Rahul (Orthopedic)</option>
+<option>Dr. Kavitha (Neuro Rehab)</option>
+</select>
+</div>
+
+
+<div class="pin-title">Enter 4 Digit PIN</div>
+
+<div class="pin-container" id="pin1">
+<input class="pin" maxlength="1">
+<input class="pin" maxlength="1">
+<input class="pin" maxlength="1">
+<input class="pin" maxlength="1">
+</div>
+
+<div class="pin-title">Confirm PIN</div>
+
+<div class="pin-container" id="pin2">
+<input class="pin" maxlength="1">
+<input class="pin" maxlength="1">
+<input class="pin" maxlength="1">
+<input class="pin" maxlength="1">
+</div>
+
+<button>Sign In</button>
+
+</div>
+
+<script>
+
+function autoMove(container,nextContainer){
+
+let inputs = container.querySelectorAll("input");
+
+inputs.forEach((input,index)=>{
+
+input.addEventListener("input",function(){
+
+if(this.value.length==1){
+
+if(index < inputs.length-1){
+inputs[index+1].focus();
+}
+else if(nextContainer){
+nextContainer.querySelector("input").focus();
+}
+
+}
+
+});
+
+});
+
+}
+
+autoMove(document.getElementById("pin1"),document.getElementById("pin2"));
+autoMove(document.getElementById("pin2"),null);
+
+</script>
+
+</body>
+</html>

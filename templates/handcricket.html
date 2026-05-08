@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hand Cricket Game</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #ece6f2;
+}
+
+/* Top bar */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+}
+
+/* Back button */
+.back {
+    text-decoration: none;
+    font-size: 18px;
+    color: white;
+    background: #7a5ca6;
+    padding: 8px 15px;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+.back:hover {
+    background: #5f4490;
+}
+
+/* Title */
+h1 {
+    text-align: center;
+    color: #7a5ca6;
+    margin-top: 10px;
+}
+
+/* Frame container */
+.frame-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+/* Game frame */
+iframe {
+    width: 90%;
+    height: 75vh;
+    border-radius: 15px;
+    border: none;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="topbar">
+    <a href="games.html" class="back">← Back</a>
+</div>
+
+<h1>Hand Cricket Game</h1>
+
+<div class="frame-container">
+    <iframe 
+        src="https://devagio.github.io/Hand_cricket/"
+        title="Hand Cricket Game"
+        loading="lazy">
+    </iframe>
+</div>
+
+</body>
+</html>

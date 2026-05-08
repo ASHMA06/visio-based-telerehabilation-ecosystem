@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piano Game</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #ece6f2;
+}
+
+/* Top bar */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 30px;
+}
+
+/* Back button */
+.back {
+    text-decoration: none;
+    font-size: 20px;
+    color: #7a5ca6;
+    font-weight: bold;
+}
+
+/* Title */
+h1 {
+    text-align: center;
+    color: #7a5ca6;
+}
+
+/* Frame container */
+.frame-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+/* Game frame */
+iframe {
+    width: 90%;
+    height: 500px;
+    border-radius: 15px;
+    border: none;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="topbar">
+    <a href="games.html" class="back">← Back</a>
+</div>
+
+<h1>Piano Game</h1>
+
+<div class="frame-container">
+    <iframe src="https://www.crazygames.com/embed/virtual-piano"></iframe>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Physician Master Portal | Clinical Analytics</title>
+    <style>
+        :root { --primary: #0f172a; --accent: #2563eb; --sidebar: #ffffff; --bg: #f1f5f9; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; display: flex; height: 100vh; overflow: hidden; }
+
+        /* Sidebar Styling */
+        .sidebar { width: 320px; background: var(--sidebar); border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; }
+        .sidebar-header { padding: 25px 20px; background: var(--primary); color: white; }
+        
+        .add-patient-btn {
+            margin: 15px 20px; padding: 12px; background: #f1f5f9; color: var(--accent);
+            border: 2px dashed #cbd5e1; border-radius: 10px; text-align: center;
+            font-weight: bold; cursor: pointer; transition: 0.3s; text-decoration: none; display: block;
+        }
+        .add-patient-btn:hover { background: var(--accent); color: white; border-style: solid; }
+
+        .patient-list { overflow-y: auto; flex-grow: 1; }
+        .patient-item { 
+            padding: 15px 20px; border-bottom: 1px solid #f8fafc; cursor: pointer; 
+            display: flex; align-items: center; justify-content: space-between; transition: 0.2s;
+        }
+        .patient-item:hover { background: #f8fafc; }
+        .patient-item.active { background: #eff6ff; border-left: 5px solid var(--accent); }
+        
+        .patient-info { display: flex; align-items: center; gap: 12px; }
+        .avatar { width: 35px; height: 35px; background: #e2e8f0; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #475569; }
+
+        .remove-btn { color: #ef4444; font-weight: bold; font-size: 20px; padding: 0 10px; cursor: pointer; transition: 0.2s; }
+        .remove-btn:hover { transform: scale(1.3); background: #fee2e2; border-radius: 5px; }
+
+        /* Main Content Styling */
+        .main-content { flex-grow: 1; padding: 40px; overflow-y: auto; }
+        .card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 15px 12px; border-bottom: 2px solid #f1f5f9; color: #64748b; font-size: 11px; text-transform: uppercase; }
+        td { padding: 18px 12px; border-bottom: 1px solid #f1f5f9; font-size: 14px; color: #1e293b; }
+        
+        /* Percentage Badge with Decimals */
+        .percent-badge { 
+            padding: 5px 12px; border-radius: 8px; font-weight: bold; font-size: 13px;
+            display: inline-block; min-width: 60px; text-align: center;
+        }
+        .high { background: #dcfce7; color: #166534; } 
+        .mid { background: #fef9c3; color: #854d0e; }  
+        .low { background: #fee2e2; color: #991b1b; }  
+
+        .logout-link { color: #ef4444; text-decoration: none; font-weight: bold; font-size: 14px; padding: 20px; display: block; border-top: 1px solid #f1f5f9; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="margin:0;">Physician Portal</h2>
+            <small>Precision Clinical Tracking</small>
+        </div>
+
+        <a href="/" class="add-patient-btn">+ Add New Patient</a>
+
+        <div id="patientList" class="patient-list"></div>
+        
+        <a href="/therapist_login" class="logout-link">Logout Securely</a>
+    </div>
+
+    <div class="main-content">
+        <h1 id="viewingName">Clinical Dashboard</h1>
+        <p id="viewingID" style="color: #64748b;">Efficiency Score: (Reps / Time) vs Clinical Benchmark.</p>
+        
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Patient Name</th>
+                        <th>Efficiency Progress (%)</th>
+                        <th>Patient ID</th>
+                        <th>Rep Count</th>
+                        <th>Time Taken</th>
+                    </tr>
+                </thead>
+                <tbody id="sessionTableBody">
+                    <tr><td colspan="6" style="text-align:center; padding:60px; color:#94a3b8;">Select a patient from the directory.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+<script>
+    // CLINICAL BENCHMARKS
+    const TARGET_REPS = 20; 
+    const TARGET_SECONDS = 45; // 100% score if patient does 20 reps in 45s (0.44 reps/sec)
+
+    let patients = JSON.parse(localStorage.getItem("activePatients")) || [
+        { name: "ashma", id: "P-001" },
+        { name: "Arjun Kumar", id: "P-002" },
+        { name: "Priya Sharma", id: "P-003" },
+        { name: "Deepak Raj", id: "P-004" },
+        { name: "John Doe", id: "P-005" },
+        { name: "Sara Watson", id: "P-006" },
+        { name: "Vikram Singh", id: "P-007" },
+        { name: "Meera Patel", id: "P-008" },
+        { name: "Rahul Verma", id: "P-009" },
+        { name: "Anjali Devi", id: "P-010" },
+        { name: "Suresh Mani", id: "P-011" },
+        { name: "Kavitha Raj", id: "P-012" },
+        { name: "Zoya Khan", id: "P-013" },
+        { name: "Robert Fox", id: "P-014" },
+        { name: "Latha Ram", id: "P-015" }
+    ];
+
+    function loadPortal(selectedName = null) {
+        const history = JSON.parse(localStorage.getItem("rehabHistory") || "[]");
+        
+        // Render Sidebar
+        document.getElementById("patientList").innerHTML = patients.map(p => `
+            <div class="patient-item ${selectedName === p.name ? 'active' : ''}" onclick="loadPortal('${p.name}')">
+                <div class="patient-info">
+                    <div class="avatar">${p.name[0].toUpperCase()}</div>
+                    <div>
+                        <div style="font-weight:600;">${p.name}</div>
+                        <div style="font-size:11px; color:#94a3b8;">ID: ${p.id}</div>
+                    </div>
+                </div>
+                <div class="remove-btn" onclick="removePatient(event, '${p.name}')">−</div>
+            </div>
+        `).join('');
+
+        if (selectedName) {
+            document.getElementById("viewingName").innerText = selectedName;
+            const patientData = patients.find(p => p.name === selectedName);
+            if(patientData) document.getElementById("viewingID").innerText = `Clinical ID: ${patientData.id}`;
+
+            const myData = history.filter(s => s.name.trim().toLowerCase() === selectedName.trim().toLowerCase());
+            const tableBody = document.getElementById("sessionTableBody");
+
+            if (myData.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:60px; color:#94a3b8;">No records found for ${selectedName}.</td></tr>`;
+            } else {
+                tableBody.innerHTML = myData.reverse().map(s => {
+                    
+                    // Parse Time (0m 15s)
+                    const timeMatch = s.time.match(/(\d+)m\s+(\d+)s/);
+                    let secs = 1;
+                    if (timeMatch) secs = (parseInt(timeMatch[1]) * 60) + parseInt(timeMatch[2]);
+
+                    // High-Precision Efficiency Calculation
+                    const userSpeed = s.reps / secs;
+                    const benchmarkSpeed = TARGET_REPS / TARGET_SECONDS;
+                    
+                    // Results in a decimal percentage (e.g., 83.3%)
+                    let finalPercent = ((userSpeed / benchmarkSpeed) * 100).toFixed(1);
+                    if (parseFloat(finalPercent) > 100) finalPercent = "100.0";
+
+                    let colorClass = finalPercent >= 80 ? 'high' : (finalPercent >= 40 ? 'mid' : 'low');
+
+                    return `
+                        <tr>
+                            <td>${s.date}</td>
+                            <td style="font-weight:600;">${s.name}</td>
+                            <td><span class="percent-badge ${colorClass}">${finalPercent}%</span></td>
+                            <td><code>${s.id}</code></td>
+                            <td style="font-weight:bold; color:#2563eb;">${s.reps}</td>
+                            <td>${s.time}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+    }
+
+    function removePatient(event, name) {
+        event.stopPropagation();
+        if(confirm(`Remove ${name} from monitoring? This patient is marked as recovered.`)) {
+            patients = patients.filter(p => p.name !== name);
+            localStorage.setItem("activePatients", JSON.stringify(patients));
+            loadPortal();
+        }
+    }
+
+    window.onload = () => loadPortal();
+</script>
+</body>
+</html>

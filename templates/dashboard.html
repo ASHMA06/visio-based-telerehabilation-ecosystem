@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physician Dashboard | Personal History</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #10b981;
+            --bg: #f8fafc;
+            --text: #1e293b;
+            --highlight: #eef2ff;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: var(--bg); 
+            padding: 40px; 
+            color: var(--text);
+            margin: 0;
+        }
+
+        .card { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 24px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08); 
+            max-width: 1100px; 
+            margin: auto; 
+        }
+
+        .header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 25px; 
+            padding-bottom: 20px; 
+            border-bottom: 2px solid #f1f5f9; 
+        }
+
+        h1 { font-size: 24px; margin: 0; display: flex; align-items: center; gap: 10px; }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        
+        th { 
+            background: var(--primary); 
+            color: white; 
+            padding: 15px; 
+            text-align: left; 
+            font-size: 13px; 
+            text-transform: uppercase; 
+            letter-spacing: 1px;
+        }
+
+        th:first-child { border-radius: 10px 0 0 10px; }
+        th:last-child { border-radius: 0 10px 10px 0; }
+
+        td { padding: 15px; border-bottom: 1px solid #f1f5f9; font-size: 15px; }
+        
+        .current-session { background-color: var(--highlight); border-left: 5px solid var(--primary); }
+        
+        .reps-badge { 
+            background: #dbeafe; 
+            color: #1e40af; 
+            padding: 6px 14px; 
+            border-radius: 20px; 
+            font-weight: bold; 
+        }
+
+        code { background: #f1f5f9; padding: 4px 8px; border-radius: 6px; font-family: monospace; }
+
+        .btn-home { 
+            padding: 12px 24px; 
+            background: var(--primary); 
+            color: white; 
+            text-decoration: none; 
+            border-radius: 12px; 
+            font-weight: bold; 
+            transition: 0.3s;
+        }
+
+        .btn-hd {
+            padding: 12px 24px; 
+            background: var(--success); 
+            color: white; 
+            text-decoration: none; 
+            border-radius: 12px; 
+            font-weight: bold; 
+            transition: 0.3s;
+        }
+        
+        .btn-home:hover, .btn-hd:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        .no-data { text-align: center; padding: 60px; color: #64748b; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header">
+        <h1>📊 Your Activity History</h1>
+        <div class="btn-group">
+            <a href="hd.html" class="btn-hd">Start Exercise Session</a>
+            <a href="/" class="btn-home">New Patient Registration</a>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Date & Time</th>
+                <th>Patient Name</th>
+                <th>Patient ID</th>
+                <th>Assigned Doctor</th>
+                <th>Repetitions</th>
+                <th>Duration</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+    
+    <div id="emptyState" class="no-data" style="display:none;">
+        No session history found for this name.
+    </div>
+</div>
+
+<script>
+    function loadDashboard() {
+        const tableBody = document.getElementById("tableBody");
+        const emptyState = document.getElementById("emptyState");
+        
+        // 1. Get the current active name
+        const currentName = localStorage.getItem("currentPatient");
+        
+        // 2. Get full history
+        const allHistory = JSON.parse(localStorage.getItem("rehabHistory") || "[]");
+
+        // 3. Filter for current name
+        const myFilteredData = allHistory.filter(session => 
+            session.name && currentName && session.name.trim().toLowerCase() === currentName.trim().toLowerCase()
+        );
+
+        tableBody.innerHTML = "";
+
+        if (myFilteredData.length === 0) {
+            emptyState.style.display = "block";
+            emptyState.innerText = `No sessions recorded for "${currentName || 'User'}" yet.`;
+            return;
+        }
+
+        // 4. Render Rows
+        myFilteredData.reverse().forEach((session, index) => {
+            const row = document.createElement("tr");
+            
+            if (index === 0) row.className = "current-session"; 
+
+            row.innerHTML = `
+                <td>${session.date}</td>
+                <td><strong style="color: var(--primary);">${session.name} ${index === 0 ? '(Latest)' : ''}</strong></td>
+                <td><code>${session.id}</code></td>
+                <td>${session.doctor || 'N/A'}</td>
+                <td><span class="reps-badge">${session.reps}</span></td>
+                <td>${session.time}</td>
+            `;
+            tableBody.appendChild(row);
+        });
+
+        emptyState.style.display = "none";
+    }
+
+    window.onload = loadDashboard;
+</script>
+
+</body>
+</html>
